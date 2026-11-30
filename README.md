@@ -19,3 +19,8 @@ The patch (`fix-gcc15-build-failures.patch`) addresses the following:
 - **OS:** Fedora 44 (Rawhide).
 - **Build:** `rpmbuild -ba` succeeds, and the driver reads the hardware successfully.
 - **rpmlint:** 1 error (incorrect-fsf-address, intentionally left verbatim), 2 warnings (invalid-url, ignored).
+
+## Package Review
+
+- Bugzilla: <https://bugzilla.redhat.com/show_bug.cgi?id=2586057>
+- Sponsorship: <https://forge.fedoraproject.org/packaging/sponsors/issues/821>
