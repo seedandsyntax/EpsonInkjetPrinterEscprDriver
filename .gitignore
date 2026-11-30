@@ -1,0 +1,7 @@
+*.rpm
+*.tar.gz
+*.o
+*.lo
+*.la
+*.so
+build/
