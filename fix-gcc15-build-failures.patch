@@ -63,7 +63,7 @@ index f53f2bc..960ccf6 100644
  #include "mem.h"
  
 diff --git a/src/wrapper.c b/src/wrapper.c
-index 2b6ee4b..a74f0bc 100644
+index 2b6ee4b..7024862 100644
 --- a/src/wrapper.c
 +++ b/src/wrapper.c
 @@ -35,6 +35,7 @@
@@ -74,12 +74,3 @@ index 2b6ee4b..a74f0bc 100644
  
  #define HAVE_PPM_W 0
  
-@@ -723,7 +724,7 @@ get_default_choice (ppd_file_t *ppd_p, const char *key)
- 	ppd_option_t *option;
- 	ppd_choice_t *choice;
- 
--	option = ppdFindOption (ppd_p, key);
-+	option = ppdFindOption (ppd_p, (char *) key);
- 	if (!option)
- 		return NULL;
- 	
