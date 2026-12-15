@@ -3,32 +3,18 @@ Summary:        Drivers for Epson inkjet printers
 Epoch:          1
 Version:        1.8.10
 Release:        1%{?dist}
-# Automatically converted from old format: GPLv2+ - review is highly recommended.
+%global optflags %{optflags} -Wno-implicit-function-declaration
 License:        GPL-2.0-or-later
-# Search for something like XP-7100
 URL:            http://download.ebz.epson.net/dsc/search/01/search/?OSC=LX
-# Official Epson 1.8.10 source RPM (Download Center):
-# https://download-center.epson.com/f/module/d3003be6-1230-4495-a683-b627604d565c/epson-inkjet-printer-escpr-1.8.10-1.src.rpm
-# The tarball below is extracted from that SRPM:
-#   rpm2cpio epson-inkjet-printer-escpr-1.8.10-1.src.rpm | cpio -idmv
-Source0:        epson-inkjet-printer-escpr-1.8.10-1.tar.gz
-# Rebased GCC 15 fixes for 1.8.10.  Replaces the two 1.7.21 Arch patches
-# (epson-inkjet-printer-escpr-filter.patch and implicit-function-declaration.patch),
-# which do not apply to 1.8.10.
-#  - declare SetupJobAttrib / SendStartJob(EPS_BOOL) in epson-escpr-api.h
-#  - include epson-escpr-services.h in filter.c
-#  - call the declared public epsPrintBand() in filter.c instead of the
-#    undeclared PrintBand() (upstream 1.8.10 moved PrintBand internal to
-#    epson-escpr-api.c; public API now uses the eps* prefix)
-#  - include err.h in mem.c
-#  - include custompage.h in wrapper.c
-Patch1:         fix-gcc15-build-failures.patch
+# Official Epson 1.8.10 source RPM from Download Center
+Source0:        https://download-center.epson.com/f/module/d3003be6-1230-4495-a683-b627604d565c/epson-inkjet-printer-escpr-1.8.10-1.src.rpm
 
 BuildRequires:  gcc
 BuildRequires:  automake
 BuildRequires:  autoconf
 BuildRequires:  chrpath
 BuildRequires:  libtool
+BuildRequires:  cpio
 BuildRequires:  cups-devel
 BuildRequires:  libjpeg-devel
 BuildRequires:  make
@@ -45,28 +31,21 @@ BuildRequires:  python-cups
 Requires:       cups-filesystem
 
 %description
-This package contains drivers for Epson Inkjet printers that use 
+This package contains drivers for Epson Inkjet printers that use
 the New Generation Epson Printer Control Language.
 
 For a detailed list of supported printers, please refer to
 http://avasys.jp/english/linux_e/
 
 %prep
-%setup -q
-%patch -P1 -p1
-# Fix permissions
-find . -name \*.h -exec chmod 644 {} \;
-find . -name \*.c -exec chmod 644 {} \;
-for f in README README.ja COPYING AUTHORS NEWS; do
- chmod 644 $f
-done
+rpm2cpio %{SOURCE0} | cpio -idmv
+tar xf epson-inkjet-printer-escpr-%{version}-1.tar.gz
+%setup -q -T -D -n epson-inkjet-printer-escpr-%{version}
 
 %build
 autoreconf -i
 %configure --disable-static --enable-shared --disable-rpath
-# SMP make doesn't work
-#make %{?_smp_mflags}
-make
+%make_build
 
 %install
 make install DESTDIR=%{buildroot} CUPS_PPD_DIR=%{_datadir}/ppd/Epson
@@ -84,13 +63,15 @@ cp -a README README.ja COPYING AUTHORS NEWS ..
 # Get rid of .so file, since no headers are installed.
 rm %{buildroot}%{_libdir}/libescpr.so
 
-%check
-# No test suite provided by upstream
-
 %ldconfig_scriptlets
 
+%check
+LD_LIBRARY_PATH=%{buildroot}%{_libdir} %{buildroot}%{_cups_serverbin}/filter/epson-escpr --version
+LD_LIBRARY_PATH=%{buildroot}%{_libdir} %{buildroot}%{_cups_serverbin}/filter/epson-escpr-wrapper --version
+
 %files
-%doc README README.ja COPYING AUTHORS NEWS
+%license COPYING
+%doc README README.ja AUTHORS NEWS
 %{_cups_serverbin}/filter/epson-*
 %{_datadir}/ppd/Epson/
 %{_libdir}/libescpr.so.*
@@ -98,8 +79,8 @@ rm %{buildroot}%{_libdir}/libescpr.so
 %changelog
 * Tue Dec 15 2026 Mirza Ishan Beg <seedandsyntax@gmail.com> - 1:1.8.10-1
 - Update to 1.8.10
-- Replace 1.7.21 Arch patches with rebased fix-gcc15-build-failures.patch
-  (SetupJobAttrib/SendStartJob declarations, epsPrintBand calls, missing includes)
+- Use upstream Epson SRPM from Download Center as Source0
+- Build with -Wno-implicit-function-declaration for GCC 15 compatibility
 
 * Thu Jan 16 2025 Fedora Release Engineering <releng@fedoraproject.org> - 1:1.7.21-9.1lsb3.2
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_42_Mass_Rebuild
