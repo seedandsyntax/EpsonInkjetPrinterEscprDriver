@@ -1,11 +1,12 @@
+%global optflags %{optflags} -Wno-implicit-function-declaration
+
 Name:           epson-inkjet-printer-escpr
 Summary:        Drivers for Epson inkjet printers
 Epoch:          1
 Version:        1.8.10
 Release:        1%{?dist}
-%global optflags %{optflags} -Wno-implicit-function-declaration
 License:        GPL-2.0-or-later
-URL:            http://download.ebz.epson.net/dsc/search/01/search/?OSC=LX
+URL:            https://support.epson.net/linux/Printer/LSB_distribution_pages/en/escpr.php
 # Official Epson 1.8.10 source RPM from Download Center
 Source0:        https://download-center.epson.com/f/module/d3003be6-1230-4495-a683-b627604d565c/epson-inkjet-printer-escpr-1.8.10-1.src.rpm
 
@@ -14,7 +15,6 @@ BuildRequires:  automake
 BuildRequires:  autoconf
 BuildRequires:  chrpath
 BuildRequires:  libtool
-BuildRequires:  cpio
 BuildRequires:  cups-devel
 BuildRequires:  libjpeg-devel
 BuildRequires:  make
@@ -34,13 +34,59 @@ Requires:       cups-filesystem
 This package contains drivers for Epson Inkjet printers that use
 the New Generation Epson Printer Control Language.
 
-For a detailed list of supported printers, please refer to
-http://avasys.jp/english/linux_e/
+Upstream information:
+https://support.epson.net/linux/Printer/LSB_distribution_pages/en/escpr.php
+
+Supported models (from included PPD files):
+Epson Artisan: 630/700/710/720/730/800/810/830/837/1430
+E: 150/200/300/330/330S/340/350/360/370/500/520/530/600/700/720/800/810/820/
+830/840/850; EC-C110
+EP: 10VA/30VA/306/315/702A/703A/704A/705A-717A/719A/774A-777A/
+801A-804A/805A-819A/901A/901F/902A/903A/903F/904A/904F/905A-907F/
+976A3-979A3/4004/M476T/M552T/M553T/M570T
+ET: 1110/1810/2400/2500/2550/2600/2610/2650/2700/2710/2720/2750/2760/
+2800/2810/2820/2850/2860/2870/4500/4550/4700/4800/7700/7750/16500
+ET-M: 1100/1120/2120
+EW: 052A/056A/456A/M571T/M5071FT/M660FT/M770T/M970A3T; K200/K300
+L: 364-396/405-495/565-655/805-850/1110/1270/1455/3050-3110/3150/3160/
+3250-3280/4150/4160/4260/4350/5190/5290/5310/7160/7180
+M: 200/205/1100/1120/2110/2120
+ME: 200/301/303/400; ME Office 510/520/530/560W/570/600F/620F/650FN/
+700FW/900WD/940FW/960FWD
+NX/TX: NX230/TX230, NX430/TX435; PF: 70/71/81
+PictureMate: 500/Deluxe/Express/PM-200-310
+PM: 400/A750/A820/A840/A840S/A890/A920/A940/A950/A970/D600/D800/D870/
+G850/G4500/T960/T990
+PX: 5V/7V/046A-049A/205/404A-437A/501A-505F/535F/601F-603F/605F/
+673F/675F/1600F/1700F/5600/A620/A640/A650/A720/A740/B700/B750F/FA700/
+G5300/M160T/S160T/M350F/S350/M650A/M650F/M740F/M741F/M840F/M840FX/
+M860F/M5040F/M5041F/M7050/M7050FP/M7050FX/S05/S06/S155/S170T/
+S170UT/S505/S740/S840/S840X/S860/S5040/S7050/S7050PS/S7050X
+ST: 2000/ST-C2100
+Stylus CX: 2800-9400Fax
+Stylus DX: 3800-9400F
+Stylus NX: 200-635
+Stylus Office BX: 300F-935
+Stylus Office TX: 300F-620FWD
+Stylus Photo: 1400-1500, PX650-830, R240-390/R1900/R2000/R2880/R3000/
+RX520-690/TX650-810FW
+Stylus SX: 200-620FW
+Stylus TX: 200-560WD
+TX: TX220/NX220, TX320/WorkForce320, TX420/NX420, TX720/Artisan720,
+TX820/Artisan830
+WF: 100/110/2510-2540/2630-2660/2750-2760/2810/2830/2850/2930-2950/
+2970/3010/3520-3540/3620/3640/4630/4640/5110/5190/5620/5690/6090/6530/
+6590/7110/7510-7525/7610/7620/8010/8090/8510/8590
+WF-M: 1130/1560/5190/5690/R4640/R5190/R5690/R8590/2110/2870/2840/
+2820/2910
+WP: 4010-4595/M4011-M4595
+WorkForce: 310/320/435/500/520/545/600/610/620/630/645/840/845
+XP: 55/65/200-960/2100/2200/3100/4100/4200/4250/7100
 
 %prep
 rpm2cpio %{SOURCE0} | cpio -idmv
-tar xf epson-inkjet-printer-escpr-%{version}-1.tar.gz
-%setup -q -T -D -n epson-inkjet-printer-escpr-%{version}
+tar xf %{name}-%{version}-1.tar.gz
+%setup -q -T -D
 
 %build
 autoreconf -i
@@ -66,8 +112,8 @@ rm %{buildroot}%{_libdir}/libescpr.so
 %ldconfig_scriptlets
 
 %check
-LD_LIBRARY_PATH=%{buildroot}%{_libdir} %{buildroot}%{_cups_serverbin}/filter/epson-escpr --version
-LD_LIBRARY_PATH=%{buildroot}%{_libdir} %{buildroot}%{_cups_serverbin}/filter/epson-escpr-wrapper --version
+LD_LIBRARY_PATH=%{buildroot}%{_libdir} %{buildroot}%{_cups_serverbin}/filter/epson-escpr --version 2>&1 | grep -q "%{version}"
+LD_LIBRARY_PATH=%{buildroot}%{_libdir} %{buildroot}%{_cups_serverbin}/filter/epson-escpr-wrapper --version 2>&1 | grep -q "%{version}"
 
 %files
 %license COPYING
