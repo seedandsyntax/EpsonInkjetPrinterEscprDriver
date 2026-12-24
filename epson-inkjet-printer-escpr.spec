@@ -9,6 +9,9 @@ License:        GPL-2.0-or-later
 URL:            https://support.epson.net/linux/Printer/LSB_distribution_pages/en/escpr.php
 # Official Epson 1.8.10 source RPM from Download Center
 Source0:        https://download-center.epson.com/f/module/d3003be6-1230-4495-a683-b627604d565c/epson-inkjet-printer-escpr-1.8.10-1.src.rpm
+Source1: %{name}.rpmlintrc
+
+Patch1: fix-obsolete-libtool-macro.patch
 
 BuildRequires:  gcc
 BuildRequires:  automake
@@ -87,6 +90,7 @@ XP: 55/65/200-960/2100/2200/3100/4100/4200/4250/7100
 rpm2cpio %{SOURCE0} | cpio -idmv
 tar xf %{name}-%{version}-1.tar.gz
 %setup -q -T -D
+%patch -P1 -p1
 
 %build
 autoreconf -i
@@ -123,10 +127,12 @@ LD_LIBRARY_PATH=%{buildroot}%{_libdir} %{buildroot}%{_cups_serverbin}/filter/eps
 %{_libdir}/libescpr.so.*
 
 %changelog
-* Tue Dec 15 2026 Mirza Ishan Beg <seedandsyntax@gmail.com> - 1:1.8.10-1
+* Thu Dec 24 2026 Mirza Ishan Beg <seedandsyntax@gmail.com> - 1:1.8.10-1
 - Update to 1.8.10
 - Use upstream Epson SRPM from Download Center as Source0
 - Build with -Wno-implicit-function-declaration for GCC 15 compatibility
+- Add Source1 from rpmlintrc
+- Replace obsolete AC_PROG_LIBTOOL with LT_INIT
 
 * Thu Jan 16 2025 Fedora Release Engineering <releng@fedoraproject.org> - 1:1.7.21-9.1lsb3.2
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_42_Mass_Rebuild

@@ -1,0 +1,13 @@
+diff --git a/configure.ac b/configure.ac
+index de8e087..b0d473e 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -37,7 +37,7 @@ AC_C_CONST
+ AC_PROG_CPP
+ AC_PROG_INSTALL
+ AC_PROG_LN_S
+-AC_PROG_LIBTOOL
++LT_INIT
+ AM_PROG_CC_C_O
+ 
+ dnl Checks for argments.
